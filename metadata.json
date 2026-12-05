@@ -1,0 +1,6 @@
+{
+  "name": "L'Atelier Botanique & Épices",
+  "description": "Atelier de formulation d'épices culinaires et de tisanes santé par ratios en pourcentage pour grands bocaux, avec générateur de prompt prêt à copier.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
