@@ -1,3 +1,6 @@
+import { useMemo, useState } from 'react';
+import { Search } from 'lucide-react';
+
 const SPICE_DOSAGE_ROWS = [
   {
     dish: 'Poissons de la Mer Rouge (grillés ou sauce)',
@@ -101,19 +104,95 @@ const JAR_SCALING_ROWS = [
   },
 ];
 
+const GLOSSARY_ENTRIES = [
+  {
+    term: 'Infusion',
+    category: 'Préparation galénique',
+    definition:
+      'Verser de l’eau frémissante (85–95 °C) sur des fleurs, feuilles ou graines concassées, puis couvrir 7 à 10 min afin de retenir les huiles essentielles volatiles.',
+  },
+  {
+    term: 'Décoction',
+    category: 'Préparation galénique',
+    definition:
+      'Plonger les parties dures (racines, rhizomes de gingembre ou curcuma, écorces) dans l’eau froide, porter à léger frémissement 8 à 10 min puis laisser reposer à couvert.',
+  },
+  {
+    term: 'Macération froide',
+    category: 'Préparation galénique',
+    definition:
+      'Laisser les plantes (notamment le Karkadé ou les plantes à mucilages) tremper dans l’eau à température ambiante ou fraîche pendant 4 à 8 heures sans chauffer.',
+  },
+  {
+    term: 'Adaptogène',
+    category: 'Propriété phytothérapeutique',
+    definition:
+      'Se dit d’une plante (comme le Besobela / Basilic sacré) qui aide l’organisme à s’adapter au stress physique ou nerveux sans provoquer d’excitation.',
+  },
+  {
+    term: 'Carminatif',
+    category: 'Propriété digestive',
+    definition:
+      'Favorise l’expulsion des gaz intestinaux et réduit les ballonnements (ex. fenouil doux, cumin, anis vert, korarima).',
+  },
+  {
+    term: 'Cholérétique',
+    category: 'Propriété hépatique',
+    definition:
+      'Stimule la production de bile par le foie pour faciliter la digestion des graisses et soutenir la détoxification (ex. curcuma, pissenlit).',
+  },
+  {
+    term: 'Dépuratif',
+    category: 'Propriété métabolique',
+    definition:
+      'Soutient les organes d’élimination (foie, reins) pour drainer les déchets métaboliques lors de cures saisonnières (ex. ortie, pissenlit, hibiscus).',
+  },
+  {
+    term: 'Mucilages',
+    category: 'Constituant actif',
+    definition:
+      'Polysaccharides végétaux qui gonflent au contact de l’eau en formant un gel doux protecteur des muqueuses digestives et respiratoires (ex. fenugrec, hibiscus).',
+  },
+  {
+    term: 'Prébiotique (Soutien du microbiote)',
+    category: 'Action intestinale',
+    definition:
+      'Fibres solubles (inuline du pissenlit, pectines du cynorrhodon, galactomannanes du fenugrec) et polyphénols nourrissant sélectivement la flore intestinale bénéfique.',
+  },
+  {
+    term: 'Immunomodulateur',
+    category: 'Action immunitaire',
+    definition:
+      'Aide à équilibrer et soutenir la réponse des défenses naturelles de l’organisme (ex. moringa, nigelle noire, sureau, thym).',
+  },
+];
+
 export function DosageGuide() {
+  const [glossaryQuery, setGlossaryQuery] = useState('');
+
+  const filteredGlossary = useMemo(() => {
+    const q = glossaryQuery.trim().toLowerCase();
+    if (!q) return GLOSSARY_ENTRIES;
+    return GLOSSARY_ENTRIES.filter(
+      (item) =>
+        item.term.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q) ||
+        item.definition.toLowerCase().includes(q)
+    );
+  }, [glossaryQuery]);
+
   return (
     <div className="mx-auto max-w-[1280px] px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
       <section className="border-b border-[#DFD8CA] pb-8">
         <p className="text-xs font-medium text-[#57534E]">
-          Saveurs Antique · Djibouti &amp; Éthiopie · Référentiel pondéral
+          Saveurs Antique · Djibouti &amp; Éthiopie · Glossaire &amp; Référentiel pondéral
         </p>
         <h1 className="mt-2 font-serif text-4xl font-semibold text-[#1C1917] sm:text-5xl">
-          Guide des Dosages &amp; Préparation des Bocaux
+          Glossaire Botanique &amp; Guide des Dosages
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#57534E]">
-          Repères de pesée pour les cuisines de Djibouti et d’Éthiopie ainsi que pour vos cures
-          d’infusions (immunité, détox et soutien du microbiote).
+          Repères de pesée pour les cuisines de Djibouti et d’Éthiopie, protocoles d’extraction
+          et lexique des termes de phytothérapie et galénique.
         </p>
       </section>
 
@@ -175,7 +254,7 @@ export function DosageGuide() {
                 <th className="py-2.5 px-3">Méthode</th>
                 <th className="py-2.5 px-3 text-right">Par tasse (250 ml)</th>
                 <th className="py-2.5 px-3 text-right">Par litre</th>
-                <th className="py-2.5 pl-3">Température & durée</th>
+                <th className="py-2.5 pl-3">Température &amp; durée</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#EBE6DF]">
@@ -237,7 +316,7 @@ export function DosageGuide() {
 
         <section className="border border-[#DFD8CA] bg-[#F3EFE6]/60 p-6 lg:col-span-5">
           <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
-            04. Règles d’Atelier & Sécurité
+            04. Règles d’Atelier &amp; Sécurité
           </h2>
           <ul className="mt-4 space-y-3 text-sm leading-relaxed text-[#57534E]">
             <li>
@@ -258,6 +337,50 @@ export function DosageGuide() {
           </ul>
         </section>
       </div>
+
+      {/* 05. Glossaire Botanique & Phytothérapeutique */}
+      <section className="mt-8 border border-[#DFD8CA] bg-[#FBF9F5] p-6">
+        <div className="flex flex-col gap-4 border-b border-[#DFD8CA] pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">
+              05. Glossaire Botanique &amp; Phytothérapeutique
+            </h2>
+            <p className="mt-1 text-sm text-[#57534E]">
+              Définitions des formes de préparation et propriétés thérapeutiques inspirées de
+              l’encyclopédie Larousse.
+            </p>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#57534E]"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
+              value={glossaryQuery}
+              onChange={(e) => setGlossaryQuery(e.target.value)}
+              placeholder="Filtrer le glossaire..."
+              className="w-full rounded border border-[#DFD8CA] bg-[#FBF9F5] py-2 pl-9 pr-3 text-xs text-[#1C1917] focus:border-[#14532D] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <dl className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {filteredGlossary.map((entry) => (
+            <div key={entry.term} className="border-b border-[#EBE6DF] pb-4">
+              <dt className="flex items-baseline justify-between gap-2">
+                <span className="font-serif text-xl font-semibold text-[#1C1917]">
+                  {entry.term}
+                </span>
+                <span className="text-xs text-[#57534E]">{entry.category}</span>
+              </dt>
+              <dd className="mt-1.5 text-sm leading-relaxed text-[#57534E]">
+                {entry.definition}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </section>
     </div>
   );
 }

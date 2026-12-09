@@ -1,4 +1,5 @@
 import { BlendConfig, BlendDomain, BlendIngredientLine, IngredientRole } from '../types';
+import { PLANT_MONOGRAPHS } from '../data/monographs';
 
 export function round1(value: number): number {
   return Math.round(value * 10) / 10;
@@ -220,12 +221,13 @@ export function generateExpertPrompt(
   const formulaLines =
     ingredients.length > 0
       ? ingredients
-          .map(
-            (l) =>
-              `- ${l.name} (${roleLabel(l.role)}) : ${formatNumberFr(l.percentage)} % → ${formatNumberFr(
-                calculateGrams(l.percentage, jar)
-              )} g`
-          )
+          .map((l) => {
+            const mono = PLANT_MONOGRAPHS.find((m) => m.catalogId === l.id);
+            const botanicalMeta = mono ? ` — ${mono.latinName} (${mono.partsUsed})` : '';
+            return `- ${l.name} (${roleLabel(l.role)}${botanicalMeta}) : ${formatNumberFr(
+              l.percentage
+            )} % → ${formatNumberFr(calculateGrams(l.percentage, jar))} g`;
+          })
           .join('\n')
       : '- Aucun ingrédient présélectionné (propose la formule complète à 100 %).';
 

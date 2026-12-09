@@ -2,11 +2,43 @@ export type BlendDomain = 'spices' | 'tisanes';
 
 export type IngredientRole = 'base' | 'coeur' | 'tete';
 
-export type AppTab = 'studio' | 'formules' | 'carnet' | 'guide';
+export type AppTab = 'encyclopedie' | 'studio' | 'formules' | 'carnet' | 'guide';
 
 export type PromptStyle = 'complet' | 'concis' | 'tableau';
 
 export type PromptMode = 'optimiser_formule' | 'creer_depuis_criteres';
+
+export type BotanicalPort =
+  | 'arbres_arbustes'
+  | 'plantes_vivaces'
+  | 'annuelles_graines'
+  | 'rhizomes_fruits';
+
+export interface PlantMonograph {
+  id: string;
+  catalogId: string;
+  domain: BlendDomain;
+  frenchName: string;
+  latinName: string;
+  botanicalFamily: string;
+  botanicalPort: BotanicalPort;
+  localNames: string;
+  habitatOrigin: string;
+  partsUsed: string;
+  activeConstituents: string[];
+  therapeuticProperties: string[];
+  traditionalUsesHorn: string;
+  galenicPreparations: {
+    form: string;
+    dosage: string;
+    protocol: string;
+  }[];
+  recommendedJarRatio: [number, number];
+  defaultRole: IngredientRole;
+  healthFocusTags: string[];
+  precautions: string;
+  cautionFlags?: string[];
+}
 
 export interface CatalogIngredient {
   id: string;

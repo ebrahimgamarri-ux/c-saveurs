@@ -1,12 +1,22 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AppTab, BlendConfig, BlendDomain, BlendIngredientLine, PresetFormula, SavedBlendEntry } from './types';
+import {
+  AppTab,
+  BlendConfig,
+  BlendDomain,
+  BlendIngredientLine,
+  PlantMonograph,
+  PresetFormula,
+  SavedBlendEntry,
+} from './types';
 import { PRESET_FORMULAS } from './data/presets';
+import { PLANT_MONOGRAPHS } from './data/monographs';
 import {
   detectActiveWarnings,
   generateExpertPrompt,
   normalizeTo100,
 } from './utils/promptBuilder';
 import { Header } from './components/Header';
+import { EncyclopediaView } from './components/EncyclopediaView';
 import { StudioWorkbench } from './components/StudioWorkbench';
 import { PresetsGallery } from './components/PresetsGallery';
 import { NotebookView } from './components/NotebookView';
@@ -62,10 +72,13 @@ function loadSavedEntries(): SavedBlendEntry[] {
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<AppTab>('studio');
-  const [config, setConfig] = useState<BlendConfig>(() => createInitialConfig('spices'));
+  const [activeTab, setActiveTab] = useState<AppTab>('encyclopedie');
+  const [selectedMonographId, setSelectedMonographId] = useState<string>(
+    PLANT_MONOGRAPHS[0]?.id ?? 'mono-moringa'
+  );
+  const [config, setConfig] = useState<BlendConfig>(() => createInitialConfig('tisanes'));
   const [ingredients, setIngredients] = useState<BlendIngredientLine[]>(() =>
-    getStarterIngredients('spices')
+    getStarterIngredients('tisanes')
   );
   const [savedEntries, setSavedEntries] = useState<SavedBlendEntry[]>(() =>
     loadSavedEntries()
@@ -156,6 +169,55 @@ export default function App() {
     triggerToast(`Modèle « ${preset.name} » chargé dans le Studio.`);
   };
 
+  const handleAddMonographToStudio = (monograph: PlantMonograph) => {
+    const suggestedPct = Math.round(
+      (monograph.recommendedJarRatio[0] + monograph.recommendedJarRatio[1]) / 2
+    );
+
+    const newLine: BlendIngredientLine = {
+      id: monograph.catalogId,
+      name: monograph.frenchName,
+      role: monograph.defaultRole,
+      percentage: suggestedPct,
+      botanicalOrOrigin: monograph.latinName,
+      caution: monograph.precautions,
+      flags: monograph.cautionFlags,
+    };
+
+    if (config.domain !== monograph.domain) {
+      const starter = PRESET_FORMULAS.find((p) => p.domain === monograph.domain);
+      const baseLines = starter ? starter.ingredients.map((i) => ({ ...i })) : [];
+      const alreadyInBase = baseLines.some((l) => l.id === monograph.catalogId);
+      setConfig((prev) => ({
+        ...prev,
+        domain: monograph.domain,
+        title: starter?.configPatch.title ?? starter?.name ?? prev.title,
+        jarWeightGrams: starter?.configPatch.jarWeightGrams ?? prev.jarWeightGrams,
+        spice: starter?.configPatch.spice ?? prev.spice,
+        tisane: starter?.configPatch.tisane ?? prev.tisane,
+      }));
+      setIngredients(alreadyInBase ? baseLines : [...baseLines, newLine]);
+    } else {
+      setIngredients((prev) => {
+        if (prev.some((l) => l.id === monograph.catalogId)) {
+          return prev;
+        }
+        return [...prev, newLine];
+      });
+    }
+
+    setActiveTab('studio');
+    triggerToast(`« ${monograph.frenchName} » ajouté au calculateur du Studio.`);
+  };
+
+  const handleOpenMonograph = (catalogId: string) => {
+    const found = PLANT_MONOGRAPHS.find((m) => m.catalogId === catalogId);
+    if (found) {
+      setSelectedMonographId(found.id);
+      setActiveTab('encyclopedie');
+    }
+  };
+
   const handleSaveToNotebook = () => {
     const now = new Date().toISOString();
     const newEntry: SavedBlendEntry = {
@@ -230,6 +292,15 @@ export default function App() {
       />
 
       <main className="flex-1">
+        {activeTab === 'encyclopedie' && (
+          <EncyclopediaView
+            selectedMonographId={selectedMonographId}
+            onSelectMonograph={setSelectedMonographId}
+            onAddMonographToStudio={handleAddMonographToStudio}
+            onLoadPreset={handleLoadPreset}
+          />
+        )}
+
         {activeTab === 'studio' && (
           <StudioWorkbench
             config={config}
@@ -244,6 +315,7 @@ export default function App() {
             onSaveToNotebook={handleSaveToNotebook}
             copiedRecently={copiedRecently}
             savedRecently={savedRecently}
+            onOpenMonograph={handleOpenMonograph}
           />
         )}
 
@@ -270,7 +342,8 @@ export default function App() {
       <footer className="mt-12 border-t border-[#DFD8CA] bg-[#F3EFE6]/45">
         <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-6 text-xs text-[#57534E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
           <p>
-            Saveurs Antique · Djibouti &amp; Éthiopie · Sauvegarde locale dans votre navigateur
+            Saveurs Antique · Djibouti &amp; Éthiopie · Modèle encyclopédique Larousse ·
+            Sauvegarde locale
           </p>
           <p>
             Les repères d’herboristerie sont informatifs et ne remplacent pas un avis médical.

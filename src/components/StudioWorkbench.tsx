@@ -33,6 +33,7 @@ import {
   TISANE_TIMES,
 } from '../data/catalog';
 import { PRESET_FORMULAS } from '../data/presets';
+import { PLANT_MONOGRAPHS } from '../data/monographs';
 import {
   calculateGrams,
   computeDosageGuide,
@@ -57,6 +58,7 @@ interface StudioWorkbenchProps {
   onSaveToNotebook: () => void;
   copiedRecently: boolean;
   savedRecently: boolean;
+  onOpenMonograph: (catalogId: string) => void;
 }
 
 const JAR_PRESETS = [50, 100, 250, 500];
@@ -74,6 +76,7 @@ export function StudioWorkbench({
   onSaveToNotebook,
   copiedRecently,
   savedRecently,
+  onOpenMonograph,
 }: StudioWorkbenchProps) {
   const [catalogSearch, setCatalogSearch] = useState('');
   const [showCatalogPicker, setShowCatalogPicker] = useState(false);
@@ -943,6 +946,18 @@ export function StudioWorkbench({
                             <span className="font-mono tabular-nums text-[#1C1917]">
                               {formatNumberFr(grams)} g pour ce bocal
                             </span>
+                            {PLANT_MONOGRAPHS.some((m) => m.catalogId === line.id) && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenMonograph(line.id)}
+                                  className="cursor-pointer underline decoration-[#DFD8CA] underline-offset-2 hover:text-[#1C1917]"
+                                >
+                                  Fiche botanique
+                                </button>
+                              </>
+                            )}
                           </div>
                         </div>
 
