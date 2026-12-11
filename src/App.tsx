@@ -21,6 +21,7 @@ import { StudioWorkbench } from './components/StudioWorkbench';
 import { PresetsGallery } from './components/PresetsGallery';
 import { NotebookView } from './components/NotebookView';
 import { DosageGuide } from './components/DosageGuide';
+import { PWAInstallButton, OfflineIndicator } from './components/PWAInstallButton';
 
 const STORAGE_KEY = 'atelier-botanique-carnet-v1';
 
@@ -340,16 +341,23 @@ export default function App() {
       </main>
 
       <footer className="mt-12 border-t border-[#DFD8CA] bg-[#F3EFE6]/45">
-        <div className="mx-auto flex max-w-[1280px] flex-col gap-2 px-4 py-6 text-xs text-[#57534E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            Saveurs Antique · Djibouti &amp; Éthiopie · Modèle encyclopédique Larousse ·
-            Sauvegarde locale
-          </p>
-          <p>
-            Les repères d’herboristerie sont informatifs et ne remplacent pas un avis médical.
-          </p>
+        <div className="mx-auto flex max-w-[1280px] flex-col gap-3 px-4 py-6 text-xs text-[#57534E] sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <div className="space-y-1">
+            <p>
+              Saveurs Antique · Djibouti &amp; Éthiopie · Modèle encyclopédique Larousse ·
+              Sauvegarde locale
+            </p>
+            <p>
+              Les repères d’herboristerie sont informatifs et ne remplacent pas un avis médical.
+            </p>
+          </div>
+          <div className="shrink-0">
+            <PWAInstallButton />
+          </div>
         </div>
       </footer>
+
+      <OfflineIndicator />
 
       {/* Subtle Toast Confirmation */}
       {toastMessage && (
